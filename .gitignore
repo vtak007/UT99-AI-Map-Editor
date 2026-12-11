@@ -1,0 +1,34 @@
+# UT99 binary packages and map exports: third-party content, never tracked.
+*.unr
+*.utx
+*.uax
+*.umx
+*.u
+*.uz
+*.t3d
+
+# Working folders (inputs, exports, outputs).
+maps/*
+work/*
+output/*
+!maps/.gitkeep
+!work/.gitkeep
+!output/.gitkeep
+
+# Log analyses contain player names (PII).
+reference/log-analyses/
+
+# Secrets / local config (defense in depth; global excludesFile also ignores *.ini).
+*.ini
+
+# Claude Code: global excludesFile ignores .claude/; track only the project skill.
+!.claude/
+.claude/*
+!.claude/skills/
+
+# Python / OS cruft
+__pycache__/
+*.pyc
+Thumbs.db
+Desktop.ini
+.DS_Store
