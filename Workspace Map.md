@@ -3,7 +3,7 @@ title: UT99 AI Map Editor — Workspace Map
 type: workspace-map
 project: UT99 AI Map Editor
 path: D:\Dropbox\Computing1\BatchFiles_Scripts\Claude Projects\UT99\UT99 AI Map Editor
-repo: local only (no remote)
+repo: vtak007/UT99-AI-Map-Editor (public)
 tags: [workspace-map, ut99, map-editor]
 ---
 
@@ -74,8 +74,9 @@ flowchart LR
 
 ## Git
 
-Local repo, no remote. Work goes on feature branches; merging to `main` waits for testing and the
-doc update.
+Remote `origin` = `https://github.com/vtak007/UT99-AI-Map-Editor` (**public**: keep maps, exports and
+log analyses out). Work goes on feature branches; merging to `main` and pushing wait for testing,
+the doc update and an explicit go-ahead.
 
 ## Working notes
 

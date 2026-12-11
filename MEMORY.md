@@ -55,6 +55,7 @@ See `CLAUDE.md` for project-specific details. The full fault catalogue lives in 
 
 ## CHANGE LOG
 
+- 2026-12-11 — Created public GitHub repo vtak007/UT99-AI-Map-Editor and pushed main.
 - 2026-12-11 — Merged `feature/mapper-toolkit` to main; docs updated.
 - 2026-12-11 — Radikus triage: `audit` flags items with no InventorySpot, `deps` reports LevelSummary, `loadtest --fmj` runs the server's mutators; catalogue corrected.
 - 2026-12-11 — CyberSpace triage: fixed UCC logging under paths with spaces; `audit` reads custom event sources (OutEventEx); NaN traces classed as noise.
