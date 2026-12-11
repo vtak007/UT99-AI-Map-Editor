@@ -48,8 +48,8 @@ def fix_class_imports(src, dst) -> dict:
     """Binary fix for fault class D: re-point class imports to the package that defines them.
 
     Example: an early Unreal map (package v61) imports `UnrealI.Health`, but in UT 469 Health
-    lives in UnrealShare, so the server logs 'Missing2 Class Class UnrealI.Health' and the
-    actor is lost. A class is moved only when exactly one installed package defines it; the
+    lives in UnrealShare, so the server logs 'Missing2 Class Class UnrealI.Health' (469 still
+    finds the class, so this mainly silences the warning). A class is moved only when exactly one installed package defines it; the
     package import is added if the map lacks it. Engine-native classes are skipped. Writes a
     new GUID."""
     dst = safety.check_output(dst, src)

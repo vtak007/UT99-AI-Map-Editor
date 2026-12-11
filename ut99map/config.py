@@ -13,6 +13,13 @@ ORIGINALS_DIR = PROJECT_ROOT / "maps" / "originals"
 WORK_DIR = PROJECT_ROOT / "work"
 OUTPUT_DIR = PROJECT_ROOT / "output"
 
+# The FMJ server's gameplay mutators (from its Browse line), for loadtest --fmj. Admin/stats
+# mutators (MapVote, HiddenAdmin, SmartSB, MatchLogger) are left out: they need server config.
+FMJ_MUTATORS = ("NoInvisibility.NoInvisibility,NoUDamage.NoUDamage,WhoPushedMe.WhoPushedMe,"
+                "InstaGibPlus_next-netcode-6fb37fce.UTPure,"
+                "InstaGibPlus_next-netcode-6fb37fce.ST_Mutator,"
+                "InstaGibPlus_next-netcode-6fb37fce.IGPlus_HitFeedback")
+
 # Where UT looks for each package type, by extension.
 PACKAGE_DIRS = {
     ".u": "System", ".utx": "Textures", ".uax": "Sounds",

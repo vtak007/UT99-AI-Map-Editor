@@ -39,7 +39,7 @@ what they should see. Reference files in `references/`:
 | `deps <map>` | Packages (missing?), classes imported from the wrong package (D), foreign-engine properties in the map or its packages (B), Unreal 1 items, embedded assets |
 | `inventory <map>` | Object class histogram straight from the .unr |
 | `export <map>` | UCC exports the level to `work/<Map>/<Map>.t3d`; prints load warnings |
-| `loadtest <map> [--seconds 25]` | Local dedicated server load (as the FMJ server does); prints warnings after LoadMap, incl. mover checks that only a real load runs |
+| `loadtest <map> [--seconds 25] [--fmj]` | Local dedicated server load; prints warnings after LoadMap, incl. mover checks that only a real load runs. `--fmj` adds the server's gameplay mutators (IG+, NoUDamage…) |
 | `audit <t3d>` | LevelInfo, spawns, bot-route coverage, Event/Tag links, triggered movers, teleporters, Unreal 1 items, vertex drift |
 | `fix-imports <src.unr> <dst.unr>` | Binary fix for class D: re-point class imports to the package that defines them; new GUID |
 | `remap <src.t3d> <dst.t3d>` | Swap Unreal 1 inventory classes for UT ones in a T3D |
@@ -74,13 +74,17 @@ what they should see. Reference files in `references/`:
   candidates, in order, each verified with `loadtest` on the new file: (1) open and Save As in
   UnrealEd 469; (2) select the named mover(s), Copy, Delete, Paste, Build All, Save As;
   (3) rebuild the mover brush. Record which one worked in `MEMORY.md`.
-- **D — missing or moved class** (`Missing2 Class Class UnrealI.X`). `fix-imports` the .unr to
-  `output/<Map>-FMJ.unr`, then `export` (expect 0 "Missing" lines and the actors present) and
-  `loadtest`. If classes are unresolved (defined nowhere), they need `remap` in a T3D or manual
-  replacement in UnrealEd.
-- **E — map exposes a mod bug** (Accessed None in IG+/UnrealShare code, frequent on one map).
-  Not a map fault. Say which map feature triggers it if visible (zones, carcasses, spawn spots
-  blocked), and recommend reporting to the mod's maintainer. No map edit without a clear link.
+- **D — missing or moved class** (`Missing2 Class Class UnrealI.X`). Check first whether the
+  actors survive: compare `export` of the original with `audit` counts — in 469 they usually do
+  and the warning is cosmetic. To silence it: `fix-imports` the .unr to `output/<Map>-FMJ.unr`
+  (or Save As in 469 UnrealEd, which rewrites imports), then `export` and `loadtest`. If classes
+  are defined nowhere, actors really are lost: `remap` in a T3D or replace in UnrealEd.
+- **E — map content triggers code without a None check.** Reproduce with `loadtest --fmj`
+  (server mutators), then find the trigger in the map. Known links: `ReplaceWith Accessed None
+  'A'` = Unreal 1 items with no InventorySpot (`audit` "Items with no InventorySpot") → Build
+  Paths fixes it; `NexgenLogFile ... 'Summary'` = no LevelSummary (`deps`) → a 469 UnrealEd
+  save adds it *(unverified)*. Where no map feature is linked (e.g. bbPlayer.Died 'Weapon'),
+  it is a mod bug: recommend reporting it, no map edit.
 
 ## Completion playbook (unfinished DM map)
 

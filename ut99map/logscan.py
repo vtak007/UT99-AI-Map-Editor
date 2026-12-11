@@ -38,7 +38,9 @@ def classify(msg: str, map_deps: set | None = None) -> str:
     if "DeathMatchPlus.GetRules" in msg:
         return "F"   # server-wide (every map): server query reads Skills[] past its end
     if "Mutator.ReplaceWith" in msg:
-        return "D"   # DMMutator could not spawn a replacement: follows a missing class
+        return "E"   # Unreal 1 item with no InventorySpot, replaced again by IG+ ST_Mutator
+    if "NexgenLogFile.beginLog" in msg and "'Summary'" in msg:
+        return "E"   # map has no LevelSummary (early Unreal map)
     if "Accessed None" in msg or "assign variable through None" in msg:
         return "F" if "Nexgen" in msg else "E"
     return "?"

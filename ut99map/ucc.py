@@ -63,7 +63,7 @@ def export_t3d(map_path, out_dir=None) -> tuple[Path, list[str]]:
     return dest, warnings_in(log)
 
 
-def loadtest(map_path, seconds=25, out_dir=None) -> tuple[Path, list[str]]:
+def loadtest(map_path, seconds=25, out_dir=None, mutators=None) -> tuple[Path, list[str]]:
     """Start a local dedicated server on the map for `seconds`, then stop it.
 
     Reproduces map-load checks that only run in a real level load (e.g. 469's
@@ -72,6 +72,8 @@ def loadtest(map_path, seconds=25, out_dir=None) -> tuple[Path, list[str]]:
     out_dir = Path(out_dir) if out_dir else config.work_dir_for(map_path)
     tmp_log = _log_path("loadtest.log")
     url = f"{map_path}?game=Botpack.DeathMatchPlus"
+    if mutators:
+        url += f"?mutator={mutators}"
     _run(["server", url, "-nohomedir", "-forcelogflush", f"log={tmp_log}"],
          timeout=seconds, expect_timeout=True)
     log = _keep_log(tmp_log, out_dir / "loadtest.log")

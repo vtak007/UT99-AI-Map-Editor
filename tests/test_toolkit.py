@@ -163,7 +163,7 @@ class LogscanTests(unittest.TestCase):
         self.assertEqual(c("Skipping 1 bytes of type 1"), "B")
         self.assertEqual(c("Mover DM-CyberSpace.Mover6 uses an outer bounding box of"), "C")
         self.assertEqual(c("Missing2 Class Class UnrealI.Health"), "D")
-        self.assertEqual(c("DMMutator DM-Radikus.DMMutator1 (Function Engine.Mutator.ReplaceWith:01B2) Accessed None 'A'"), "D")
+        self.assertEqual(c("DMMutator DM-Radikus.DMMutator1 (Function Engine.Mutator.ReplaceWith:01B2) Accessed None 'A'"), "E")
         self.assertEqual(c("ULevel::MultiLineCheck try trace for NaN vector: (X=1,Y=2,Z=3) -> (X=-nan(ind))"), "F")
         self.assertEqual(c("DeathMatchPlus DM-Peak.DeathMatchPlus1 (Function Botpack.DeathMatchPlus.GetRules:0155) Accessed array 'Skills' out of bounds (8/8)"), "F")
         self.assertEqual(c("bbPlayer DM-Peak.bbPlayer3 (Function InstaGibPlus.bbPlayer.Died:0123) Accessed None 'Weapon'"), "E")

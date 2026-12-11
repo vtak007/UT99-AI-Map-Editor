@@ -48,6 +48,7 @@ def cmd_deps(a):
     print(f"  ...in dependency packages: {r['foreign_in_dependencies'] or 'none'}")
     print(f"Unreal 1 inventory classes used: {r['unreal1_inventory'] or 'none'}")
     print(f"Embedded assets (lost by a full T3D rebuild): {r['embedded'] or 'none'}")
+    print(f"LevelSummary present: {'yes' if r['has_level_summary'] else 'NO (early Unreal map; Nexgen logs Accessed None Summary; a 469 UnrealEd save adds it)'}")
 
 
 def cmd_inventory(a):
@@ -67,7 +68,8 @@ def cmd_export(a):
 
 
 def cmd_loadtest(a):
-    log, warns = ucc.loadtest(_resolve_map(a.map), a.seconds)
+    log, warns = ucc.loadtest(_resolve_map(a.map), a.seconds,
+                              mutators=config.FMJ_MUTATORS if a.fmj else None)
     if _print({"log": str(log), "warnings": warns}, a.json):
         return
     print(f"Log: {log}")
@@ -111,6 +113,10 @@ def cmd_audit(a):
     print(f"Items/spawns with no route node within {a.gap:.0f}uu: {len(r['uncovered'])}")
     for c, n, d in r["uncovered"][:a.top]:
         print(f"  {n} ({c}) nearest {d if d is not None else '-'}")
+    um = r["unmarked_items"]
+    print(f"Items with no InventorySpot (placed after the last Build Paths; bots ignore them): {len(um)}")
+    if um:
+        print("  " + ", ".join(n for _, n in um))
     print(f"Events with no matching Tag: {r['broken_events'] or 'none'}")
     print(f"Teleporter URLs with no matching Tag: {r['broken_teleporters'] or 'none'}")
     print(f"Movers: {len(r['movers'])}")
@@ -166,6 +172,7 @@ def main(argv=None):
     p = add("loadtest", cmd_loadtest, "load the map in a local dedicated server, report warnings")
     p.add_argument("map")
     p.add_argument("--seconds", type=int, default=25)
+    p.add_argument("--fmj", action="store_true", help="run with the FMJ server's gameplay mutators")
     p = add("logscan", cmd_logscan, "this map's warnings from the raw server logs, by fault class")
     p.add_argument("map")
     p.add_argument("--logs")

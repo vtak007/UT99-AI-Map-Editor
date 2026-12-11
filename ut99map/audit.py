@@ -1,6 +1,7 @@
 """Read-only map checks: package dependencies (from .unr) and level content (from .t3d)."""
 import collections
 import math
+import re
 
 from . import classindex, config, tables
 from .t3d import T3D
@@ -45,6 +46,7 @@ def deps(map_path) -> dict:
         "foreign_properties": sorted(FOREIGN_PROPERTIES & set(pkg.names)),
         "foreign_in_dependencies": _foreign_in_deps(packages),
         "embedded": dict(pkg.embedded()),
+        "has_level_summary": any(pkg.export_class(e)[1] == "LevelSummary" for e in pkg.exports),
     }
 
 
@@ -105,6 +107,15 @@ def audit_t3d(t3d_path, gap=700.0) -> dict:
     routes = [a for a in actors if lower(a) in tables.ROUTE_CLASSES]
     route_pts = [(a.name, a.vector()) for a in routes]
     items = [a for a in actors if lower(a) in tables.INVENTORY]
+    # Items no InventorySpot points at (paths not rebuilt since they were placed): bots ignore
+    # them, and with IG+ ST_Mutator an Unreal 1 item here logs ReplaceWith Accessed None 'A'.
+    marked = set()
+    for a in actors:
+        if lower(a) == "inventoryspot" and a.get("markedItem"):
+            m = re.search(r"\.(\w+)'", a.get("markedItem"))
+            if m:
+                marked.add(m.group(1).lower())
+    unmarked = [(a.cls, a.name) for a in items if a.name.lower() not in marked] if marked else []
     uncovered = []
     for a in items + starts:
         loc = a.vector()
@@ -161,7 +172,7 @@ def audit_t3d(t3d_path, gap=700.0) -> dict:
         "actors": len(actors), "classes": by_cls.most_common(), "level": level,
         "player_starts": len(starts), "close_starts": close_starts,
         "route_nodes": len(routes), "pathnodes": by_cls.get("PathNode", 0),
-        "items": len(items), "uncovered": uncovered,
+        "items": len(items), "uncovered": uncovered, "unmarked_items": unmarked,
         "broken_events": broken_events, "movers": movers, "broken_teleporters": teleporters,
         "unreal1_replaced_at_runtime": dict(unreal1), "unreal1_kept": dict(unreal1_kept),
         "vertex_drift": dict(drift),
