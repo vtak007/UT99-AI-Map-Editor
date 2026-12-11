@@ -33,6 +33,8 @@ def classify(msg: str, map_deps: set | None = None) -> str:
         return "D"
     if "Failed to load" in msg and "Texture" in msg:
         return "F"
+    if "MultiLineCheck try trace for NaN" in msg:
+        return "F"   # server-wide (stock maps too): a mod traces with a NaN direction
     if "DeathMatchPlus.GetRules" in msg:
         return "F"   # server-wide (every map): server query reads Skills[] past its end
     if "Mutator.ReplaceWith" in msg:

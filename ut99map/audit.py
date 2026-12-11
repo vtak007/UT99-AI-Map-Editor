@@ -118,8 +118,9 @@ def audit_t3d(t3d_path, gap=700.0) -> dict:
         t = a.get("Tag")
         if t and t.lower() != a.cls.lower():
             tags[t.lower()].append(a.name)
-    events = [(a.name, a.cls, a.get("Event")) for a in actors
-              if a.get("Event") and a.get("Event").lower() != "none"]
+    # Event sources: Event, plus custom dispatchers' OutEvents(n) / OutEventEx(n) etc.
+    events = [(a.name, a.cls, v) for a in actors for k, v in a.props().items()
+              if "event" in k.lower() and v and v.lower() != "none"]
     broken_events = [(n, c, e) for n, c, e in events if e.lower() not in tags]
     event_targets = {e.lower() for _, _, e in events}
     movers = []

@@ -88,6 +88,16 @@ class EditTests(Tmp):
         self.assertIsNone(rip.get("PickupMessage"))
         self.assertEqual(rip.vector(), (10.0, -20.0, 30.0))
 
+    def test_audit_custom_event_source(self):
+        text = SAMPLE.replace('Event=\"door1\"', 'OutEventEx(2)=\"door1\"')
+        text = text.replace("End Map", "Begin Actor Class=Mover Name=Mover0\r\n     Tag=\"door1\"\r\n"
+                            "     InitialState=TriggerOpenTimed\r\nEnd Actor\r\nEnd Map")
+        src = self.tmp / "ev.t3d"
+        src.write_bytes(text.encode("latin-1"))
+        r = audit.audit_t3d(src)
+        self.assertFalse(r["movers"][0]["orphan_trigger"])
+        self.assertEqual(r["broken_events"], [])
+
     def test_gen_and_append(self):
         text = edits.gen_actors([("PathNode", (1, 2, 3), {}), ("PlayerStart", (4, 5, 6), {})])
         frag = T3D.parse(text)
@@ -154,6 +164,7 @@ class LogscanTests(unittest.TestCase):
         self.assertEqual(c("Mover DM-CyberSpace.Mover6 uses an outer bounding box of"), "C")
         self.assertEqual(c("Missing2 Class Class UnrealI.Health"), "D")
         self.assertEqual(c("DMMutator DM-Radikus.DMMutator1 (Function Engine.Mutator.ReplaceWith:01B2) Accessed None 'A'"), "D")
+        self.assertEqual(c("ULevel::MultiLineCheck try trace for NaN vector: (X=1,Y=2,Z=3) -> (X=-nan(ind))"), "F")
         self.assertEqual(c("DeathMatchPlus DM-Peak.DeathMatchPlus1 (Function Botpack.DeathMatchPlus.GetRules:0155) Accessed array 'Skills' out of bounds (8/8)"), "F")
         self.assertEqual(c("bbPlayer DM-Peak.bbPlayer3 (Function InstaGibPlus.bbPlayer.Died:0123) Accessed None 'Weapon'"), "E")
 
